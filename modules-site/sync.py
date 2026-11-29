@@ -15,6 +15,7 @@ import argparse
 import collections
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -143,6 +144,28 @@ def write_summary(entries: list) -> None:
             f.write(f"- {k}：{v}\n")
 
 
+README = os.path.join(BASE, "..", "README.md")
+
+
+def update_readme_total(published: int) -> None:
+    """Keep the index-site total in the repo README in sync.
+
+    The README line reads like '1,527 个 Surge 模块的索引站（数据来源 …）'.
+    Only rewrites when the number actually changed; silently skips when
+    the README is absent (standalone copy) or the line is gone.
+    """
+    if not os.path.exists(README):
+        return
+    with open(README, encoding="utf-8") as f:
+        text = f.read()
+    new = re.sub(r"[\d,]+(?= 个 Surge 模块的索引站)",
+                 f"{published:,}", text, count=1)
+    if new != text:
+        with open(README, "w", encoding="utf-8") as f:
+            f.write(new)
+        print(f"README 索引站总数已更新为 {published:,}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--force", action="store_true",
@@ -215,6 +238,7 @@ def main() -> int:
         print(r.stderr, file=sys.stderr)
         print("错误：build.py 失败，站点未更新", file=sys.stderr)
         return 1
+    update_readme_total(len(upstream) - len(excluded_slugs))
 
     print(f"同步完成：新增 {len(added)} · 更新 {len(updated)} · 删除 {len(removed)}"
           + (f" · 强制重下 {len(to_fetch)}" if args.force else ""))
