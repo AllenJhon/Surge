@@ -47,7 +47,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 [data-theme="light"]{color-scheme:light;--bg:#f6f7fa;--surface:#eff1f6;--card:#fff;--hover:#f7f8fc;--inset:#f1f3f8;--float:#fff;--text:#171b25;--muted:#5e6877;--faint:#616b7d;--line:#e8ebf0;--line-strong:#d6dae3;--accent:#6578e8;--accent-strong:#5566d8;--accent-soft:#4553c4;--accent-fg:#fff;--accent-tint:rgba(101,120,232,.12);--ok:#17794f;--ok-bg:rgba(23,121,79,.12);--warn:#8a6412;--warn-bg:rgba(138,100,18,.12);--danger:#b93a43;--scrim:rgba(23,27,37,.34);--star:#d97706;--shadow-sm:0 1px 2px rgba(16,24,40,.07),0 4px 12px rgba(16,24,40,.08);--shadow-md:0 2px 6px rgba(16,24,40,.1),0 12px 32px rgba(16,24,40,.14);--glass-bg:rgba(255,255,255,.55);--glass-line:rgba(255,255,255,.65);--glass-hi:rgba(255,255,255,.7)}
 html{background:var(--bg)}
 body{font-family:"Inter Variable",Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5}
-header{position:sticky;top:0;z-index:30;background:var(--bg);background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:30;background:var(--glass-bg);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-bottom:1px solid var(--glass-line);box-shadow:inset 0 1px 0 var(--glass-hi)}
 .header-in{max-width:1060px;margin:0 auto;padding:0 16px;height:57px;display:flex;align-items:center;gap:12px}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 img.logo{width:32px;height:32px;border-radius:8px;background:#fff;object-fit:cover;flex:0 0 auto}
@@ -62,7 +62,7 @@ header h1{font-size:17px;font-weight:650;letter-spacing:-.01em;white-space:nowra
 .sub-head{padding:28px 4px 4px}
 .sub-head h1{font-size:clamp(30px,7vw,38px);font-weight:600;letter-spacing:-.028em;line-height:1.08;margin-top:10px}
 .sub-head p{color:var(--muted);font-size:14px;margin-top:12px;line-height:1.7;max-width:560px}
-.disc-tools{position:sticky;top:57px;z-index:20;padding:14px 0 12px;background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.disc-tools{position:sticky;top:57px;z-index:20;padding:14px 0 12px;background:var(--glass-bg);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
 .disc-tools-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
 .sortseg{display:flex;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:2px;overflow-x:auto;scrollbar-width:none}
 .sortseg::-webkit-scrollbar{display:none}
@@ -133,6 +133,7 @@ main{padding:12px;max-width:1060px;margin:0 auto}
 .card::before,.upd-row::before,.catcard::before,.statcard::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--rb-angle,0deg),#ff2d78,#ff8a00,#ffe600,#2ee66b,#00c2ff,#7a5cff,#ff2d78);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;animation:none;pointer-events:none}
 .card:hover::before,.upd-row:hover::before,.catcard:hover::before,.statcard:hover::before,.card:active::before,.upd-row:active::before,.catcard:active::before,.statcard:active::before,.card.is-new::before{animation:rb-spin 5s linear infinite}
 @media (prefers-reduced-motion:reduce){.card::before,.upd-row::before,.catcard::before,.statcard::before,.card:hover::before,.upd-row:hover::before,.catcard:hover::before,.statcard:hover::before,.card:active::before,.upd-row:active::before,.catcard:active::before,.statcard:active::before,.card.is-new::before{animation:none}}
+@media (prefers-reduced-motion:reduce){.modal-bg,.modal{transition:none}}
 .card{background:var(--glass-bg);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);border:1px solid var(--glass-line);border-radius:18px;padding:16px;cursor:pointer;position:relative;box-shadow:inset 0 1px 0 var(--glass-hi),var(--shadow-sm);transition:transform .2s,box-shadow .2s,border-color .2s,background .2s}
 .card:hover{border-color:var(--glass-hi);background:color-mix(in srgb,var(--glass-bg) 82%,#fff 18%);transform:translateY(-2px);box-shadow:inset 0 1px 0 var(--glass-hi),var(--shadow-md)}
 .card-top{display:flex;align-items:baseline;gap:6px;font-size:12px;color:var(--faint);padding-right:30px}
@@ -171,9 +172,11 @@ footer{color:var(--faint);font-size:12.5px;text-align:center;padding:18px 12px 2
 .about b{font-size:14px;color:var(--text)}
 .about a{color:var(--accent);text-decoration:none}
 .about a:hover{text-decoration:underline}
-.modal-bg{position:fixed;inset:0;background:var(--scrim);z-index:50;display:none;align-items:flex-end;justify-content:center}
-.modal-bg.open{display:flex}
-.modal{background:var(--card);width:100%;max-width:720px;max-height:88vh;overflow-y:auto;border-radius:16px 16px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom))}
+.modal-bg{position:fixed;inset:0;background:var(--scrim);z-index:50;display:flex;align-items:flex-end;justify-content:center;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility 0s linear .25s}
+.modal-bg.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .25s ease}
+.modal{background:var(--card);width:100%;max-width:720px;max-height:88vh;overflow-y:auto;border-radius:16px 16px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));transform:translateY(28px);transition:transform .28s cubic-bezier(.22,1,.36,1)}
+.modal-bg.open .modal{transform:none}
+body.modal-open header,body.modal-open .disc-tools,body.modal-open .card,body.modal-open .statcard,body.modal-open .catcard,body.modal-open .upd-row,body.modal-open .nav{-webkit-backdrop-filter:none;backdrop-filter:none}
 .modal h2{font-size:19px;font-weight:700;letter-spacing:-.01em;padding-right:60px;margin-top:4px}
 .modal .meta{margin-top:6px}
 .modal .desc-full{font-size:14.5px;margin-top:12px;white-space:pre-wrap;word-break:break-word;color:var(--muted);line-height:1.7}
@@ -745,11 +748,22 @@ function copyText(t, btn){
   }
 }
 var currentSlug = null;
+var detailText = null;
+var detailLoaded = false;
+function ensureRawLoaded(){
+  if (detailLoaded || !detailText) return;
+  detailLoaded = true;
+  requestAnimationFrame(function(){
+    var rv = document.getElementById('rawView');
+    if (rv && detailText) rv.innerHTML = highlightModule(detailText);
+  });
+}
 function openDetail(slug){
   var m = null;
   MODULES.forEach(function(x){ if (x.slug === slug) m = x; });
   if (!m) return;
   currentSlug = slug;
+  detailText = null; detailLoaded = false;
   var url = installUrl(m);
   var repo = m.repositoryUrl ? '<div><span>仓库：</span><a href="' + esc(m.repositoryUrl) + '" target="_blank" rel="noopener">' + esc(m.repositoryUrl) + '</a></div>' : '';
   var up = m.upstreamUrl ? '<div><span>上游原文：</span><a href="' + esc(m.upstreamUrl) + '" target="_blank" rel="noopener">' + esc(m.upstreamUrl) + '</a></div>' : '';
@@ -777,9 +791,11 @@ function openDetail(slug){
     '<div class="preview-summary" id="previewSummary" style="display:none"></div>' +
     '<pre class="raw" id="rawView" style="display:none">加载中…</pre>';
   document.getElementById('modalBg').classList.add('open');
+  document.body.classList.add('modal-open');
   document.getElementById('modalClose').addEventListener('click', closeDetail);
   document.getElementById('copyInst').addEventListener('click', function(){ copyText(url, this); });
   document.getElementById('detailBtn').addEventListener('click', function(){
+    ensureRawLoaded();
     var rv = document.getElementById('rawView');
     if (rv && rv.style.display === 'none') {
       rv.style.display = 'block';
@@ -792,6 +808,7 @@ function openDetail(slug){
   document.getElementById('tabRaw').addEventListener('click', function(){
     var rv = document.getElementById('rawView');
     var open = rv.style.display !== 'none';
+    if (!open) ensureRawLoaded();
     rv.style.display = open ? 'none' : 'block';
     this.textContent = open ? '预览模块内容 ▸' : '收起模块内容 ▾';
     this.classList.toggle('on', !open);
@@ -800,11 +817,12 @@ function openDetail(slug){
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.text();
   }).then(function(t){
+    detailText = t;
     var sum = parseModuleSummary(t);
     var sumEl = document.getElementById('previewSummary');
     sumEl.style.display = 'flex';
     sumEl.innerHTML = sum.html;
-    document.getElementById('rawView').innerHTML = highlightModule(t);
+    if (detailLoaded) document.getElementById('rawView').innerHTML = highlightModule(t);
   }).catch(function(err){
     var upLink = m.upstreamUrl ? ' <a href="' + esc(m.upstreamUrl) + '" target="_blank" rel="noopener">上游原文 ↗</a>' : '';
     document.getElementById('rawView').innerHTML = '无法直接读取本站的模块文件（' + esc(err.message) + '）。' +
@@ -852,7 +870,7 @@ function highlightModule(text){
   if (lines.length > LIMIT) html += '\n<span class="com"># …文件较大，仅显示前 ' + LIMIT + ' 行（共 ' + lines.length + ' 行），完整内容请下载查看</span>';
   return html;
 }
-function closeDetail(){ document.getElementById('modalBg').classList.remove('open'); currentSlug = null; }
+function closeDetail(){ document.getElementById('modalBg').classList.remove('open'); document.body.classList.remove('modal-open'); currentSlug = null; }
 document.getElementById('modalBg').addEventListener('click', function(e){ if (e.target === this) closeDetail(); });
 document.getElementById('modal').addEventListener('click', function(e){ var d = e.target.closest('[data-dupe]'); if (d) openDetail(d.getAttribute('data-dupe')); });
 document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeDetail(); });
