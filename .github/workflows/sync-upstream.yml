@@ -33,7 +33,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A "$SITE_DIR"
+          git add -A "$SITE_DIR" README.md
           git diff --cached --quiet && echo "无变化，无需提交" && exit 0
           git commit -m "同步上游模块更新：$(date +%Y-%m-%d)"
           git push
