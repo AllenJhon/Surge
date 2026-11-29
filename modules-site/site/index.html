@@ -143,7 +143,6 @@ footer{color:var(--faint);font-size:12.5px;text-align:center;padding:18px 12px 2
 .modal-bg.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .25s ease}
 .modal{background:var(--card);width:100%;max-width:720px;max-height:88vh;overflow-y:auto;border-radius:16px 16px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));transform:translateY(28px);transition:transform .28s cubic-bezier(.22,1,.36,1)}
 .modal-bg.open .modal{transform:none}
-body.modal-open header,body.modal-open .disc-tools,body.modal-open .card,body.modal-open .statcard,body.modal-open .catcard,body.modal-open .upd-row,body.modal-open .nav{-webkit-backdrop-filter:none;backdrop-filter:none}
 .modal h2{font-size:19px;font-weight:700;letter-spacing:-.01em;padding-right:60px;margin-top:4px}
 .modal .meta{margin-top:6px}
 .modal .desc-full{font-size:14.5px;margin-top:12px;white-space:pre-wrap;word-break:break-word;color:var(--muted);line-height:1.7}
@@ -764,12 +763,7 @@ function openDetail(slug){
     '<div class="tabs"><button class="btn" id="tabRaw">预览模块内容 ▸</button></div>' +
     '<div class="preview-summary" id="previewSummary" style="display:none"></div>' +
     '<pre class="raw" id="rawView" style="display:none">加载中…</pre>';
-  document.body.classList.add('modal-open');
-  requestAnimationFrame(function(){
-    requestAnimationFrame(function(){
-      document.getElementById('modalBg').classList.add('open');
-    });
-  });
+  document.getElementById('modalBg').classList.add('open');
   document.getElementById('modalClose').addEventListener('click', closeDetail);
   document.getElementById('copyInst').addEventListener('click', function(){ copyText(url, this); });
   document.getElementById('detailBtn').addEventListener('click', function(){
@@ -852,7 +846,7 @@ function highlightModule(text){
   if (lines.length > LIMIT) html += '\n<span class="com"># …文件较大，仅显示前 ' + LIMIT + ' 行（共 ' + lines.length + ' 行），完整内容请下载查看</span>';
   return html;
 }
-function closeDetail(){ document.getElementById('modalBg').classList.remove('open'); document.body.classList.remove('modal-open'); currentSlug = null; }
+function closeDetail(){ document.getElementById('modalBg').classList.remove('open'); currentSlug = null; }
 document.getElementById('modalBg').addEventListener('click', function(e){ if (e.target === this) closeDetail(); });
 document.getElementById('modal').addEventListener('click', function(e){ var d = e.target.closest('[data-dupe]'); if (d) openDetail(d.getAttribute('data-dupe')); });
 document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeDetail(); });
