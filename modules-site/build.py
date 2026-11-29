@@ -57,8 +57,6 @@ header h1{font-size:17px;font-weight:650;letter-spacing:-.01em;white-space:nowra
 .topnav button{background:none;border:none;color:var(--muted);font-size:14px;font-weight:500;padding:7px 11px;border-radius:8px;cursor:pointer;font-family:inherit}
 .topnav button:hover{color:var(--text);background:var(--hover)}
 .topnav button.on{color:var(--accent)}
-.theme-btn{margin-left:auto;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
-.theme-btn:hover{color:var(--text);border-color:var(--line-strong)}
 .sub-head{padding:28px 4px 4px}
 .sub-head h1{font-size:clamp(30px,7vw,38px);font-weight:600;letter-spacing:-.028em;line-height:1.08;margin-top:10px}
 .sub-head p{color:var(--muted);font-size:14px;margin-top:12px;line-height:1.7;max-width:560px}
@@ -281,7 +279,15 @@ body{padding-bottom:92px}
 .catcard .go{font-size:12.5px;color:var(--accent);margin-top:10px}
 .nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;display:flex;width:max-content;max-width:calc(100% - 32px);background:var(--nav-bg);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border:1px solid var(--bar-line);border-radius:999px;padding:6px 8px;box-shadow:var(--shadow-md);transition:transform .25s cubic-bezier(.22,1,.36,1),opacity .25s ease}
 .nav.nav-hidden{transform:translateX(-50%) translateY(140%);opacity:0;pointer-events:none;transition-duration:.18s}
+.nav .nav-theme{padding:6px 11px 5px;margin-left:4px;border-left:1px solid var(--bar-line)}
 .nav::before{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.02) 45%,transparent 60%);pointer-events:none}
+.theme-menu{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));z-index:45;width:200px;max-width:calc(100% - 32px);background:var(--nav-bg);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border:1px solid var(--bar-line);border-radius:16px;padding:6px;box-shadow:var(--shadow-md);opacity:0;visibility:hidden;transform:translateX(-50%) translateY(8px);transition:opacity .2s ease,transform .2s ease,visibility .2s}
+.theme-menu.open{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
+.theme-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;background:none;border:none;border-radius:10px;color:var(--text);font-size:14px;font-family:inherit;cursor:pointer;text-align:left}
+.theme-menu button:hover{background:var(--hover)}
+.theme-menu button.on{color:var(--accent-strong)}
+.theme-menu button .chk{margin-left:auto;visibility:hidden;flex:0 0 auto}
+.theme-menu button.on .chk{visibility:visible}
 .nav button{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;color:var(--muted);font-size:12px;padding:6px 16px 5px;cursor:pointer;position:relative;font-family:inherit;border-radius:999px;transition:background .2s,color .2s}
 .nav button svg{display:block}
 .nav button.on{color:var(--accent);background:var(--accent-tint)}
@@ -484,7 +490,13 @@ body{padding-bottom:92px}
   <button data-nav="discover"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>发现</button>
   <button data-nav="fav"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>收藏</button>
   <button data-nav="updates"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>更新</button>
+  <button id="themeBtn" class="nav-theme" aria-label="切换外观"></button>
 </nav>
+<div class="theme-menu" id="themeMenu">
+  <button data-theme-opt="light"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>日间<svg class="chk" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+  <button data-theme-opt="dark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>夜间<svg class="chk" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+  <button data-theme-opt="auto"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>跟随系统<svg class="chk" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+</div>
 <footer>
   <div class="about" id="aboutBox">
     <b>数据来源与说明</b><br>
@@ -979,19 +991,28 @@ document.getElementById('bottomNav').addEventListener('click', function(e){
 var THEME_KEY = 'surge-index-theme-choice';
 var ICO_MOON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
 var ICO_SUN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
-function currentTheme(){ return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; }
-function setTheme(m, save){
+var ICO_AUTO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>';
+function themeMode(){ try { var v = localStorage.getItem(THEME_KEY); if (v === 'light' || v === 'dark') return v; } catch(e) {} return 'auto'; }
+function sysTheme(){ return (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark'; }
+function applyTheme(m){
   document.documentElement.setAttribute('data-theme', m);
   document.documentElement.style.colorScheme = m;
   var __mc = document.querySelector('meta[name="theme-color"]'); if (__mc) __mc.setAttribute('content', m === 'dark' ? '#0b0d12' : '#f6f7fa');
-  if (save) { try { localStorage.setItem(THEME_KEY, m); } catch(e) {} }
+  var mode = themeMode();
   var b = document.getElementById('themeBtn');
-  if (b) { b.innerHTML = m === 'light' ? ICO_MOON : ICO_SUN; b.setAttribute('aria-label', m === 'light' ? '切换到深色' : '切换到浅色'); }
+  if (b) { b.innerHTML = mode === 'auto' ? ICO_AUTO : (m === 'light' ? ICO_MOON : ICO_SUN); b.setAttribute('aria-label', '外观：' + (mode === 'auto' ? '跟随系统' : (mode === 'light' ? '日间' : '夜间'))); }
+  document.querySelectorAll('#themeMenu [data-theme-opt]').forEach(function(o){ o.classList.toggle('on', o.getAttribute('data-theme-opt') === mode); });
 }
-var __tb = document.getElementById('themeBtn'); if (__tb) __tb.addEventListener('click', function(){ setTheme(currentTheme() === 'light' ? 'dark' : 'light', true); });
+function setThemeMode(mode){
+  try { if (mode === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, mode); } catch(e) {}
+  applyTheme(mode === 'auto' ? sysTheme() : mode);
+}
+var __tb = document.getElementById('themeBtn'); if (__tb) __tb.addEventListener('click', function(e){ e.stopPropagation(); var m = document.getElementById('themeMenu'); if (m) m.classList.toggle('open'); });
+var __tm = document.getElementById('themeMenu'); if (__tm) __tm.addEventListener('click', function(e){ var o = e.target.closest('[data-theme-opt]'); if (!o) return; setThemeMode(o.getAttribute('data-theme-opt')); __tm.classList.remove('open'); });
+document.addEventListener('click', function(e){ if (!e.target.closest('#themeMenu') && !e.target.closest('#themeBtn')) { var m = document.getElementById('themeMenu'); if (m) m.classList.remove('open'); } });
 if (window.matchMedia) {
   var __sysTheme = window.matchMedia('(prefers-color-scheme: light)');
-  var __followSys = function(){ var manual = null; try { manual = localStorage.getItem(THEME_KEY); } catch(e) {} if (!manual) setTheme(__sysTheme.matches ? 'light' : 'dark', false); };
+  var __followSys = function(){ if (themeMode() === 'auto') applyTheme(__sysTheme.matches ? 'light' : 'dark'); };
   if (__sysTheme.addEventListener) __sysTheme.addEventListener('change', __followSys);
   else if (__sysTheme.addListener) __sysTheme.addListener(__followSys);
 }
@@ -1007,11 +1028,11 @@ var __nav = document.getElementById('bottomNav'), __navT = null;
 function __navShow(){ if (__nav) __nav.classList.remove('nav-hidden'); }
 window.addEventListener('scroll', function(){
   if (!__nav) return;
-  if ((window.scrollY || 0) > 4) __nav.classList.add('nav-hidden');
+  if ((window.scrollY || 0) > 4) { __nav.classList.add('nav-hidden'); if (__tm) __tm.classList.remove('open'); }
   clearTimeout(__navT);
   __navT = setTimeout(__navShow, 100);
 }, {passive:true});
-setTheme(currentTheme(), false);
+applyTheme(themeMode() === 'auto' ? sysTheme() : themeMode());
 
 renderPanel();
 render();
