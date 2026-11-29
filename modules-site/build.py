@@ -796,8 +796,12 @@ function openDetail(slug){
     '<div class="tabs"><button class="btn" id="tabRaw">预览模块内容 ▸</button></div>' +
     '<div class="preview-summary" id="previewSummary" style="display:none"></div>' +
     '<pre class="raw" id="rawView" style="display:none">加载中…</pre>';
-  document.getElementById('modalBg').classList.add('open');
   document.body.classList.add('modal-open');
+  requestAnimationFrame(function(){
+    requestAnimationFrame(function(){
+      document.getElementById('modalBg').classList.add('open');
+    });
+  });
   document.getElementById('modalClose').addEventListener('click', closeDetail);
   document.getElementById('copyInst').addEventListener('click', function(){ copyText(url, this); });
   document.getElementById('detailBtn').addEventListener('click', function(){
@@ -824,11 +828,15 @@ function openDetail(slug){
     return r.text();
   }).then(function(t){
     detailText = t;
-    var sum = parseModuleSummary(t);
-    var sumEl = document.getElementById('previewSummary');
-    sumEl.style.display = 'flex';
-    sumEl.innerHTML = sum.html;
-    if (detailLoaded) document.getElementById('rawView').innerHTML = highlightModule(t);
+    setTimeout(function(){
+      if (currentSlug !== slug) return;
+      var sum = parseModuleSummary(t);
+      var sumEl = document.getElementById('previewSummary');
+      if (!sumEl) return;
+      sumEl.style.display = 'flex';
+      sumEl.innerHTML = sum.html;
+      if (detailLoaded) document.getElementById('rawView').innerHTML = highlightModule(t);
+    }, 250);
   }).catch(function(err){
     var upLink = m.upstreamUrl ? ' <a href="' + esc(m.upstreamUrl) + '" target="_blank" rel="noopener">上游原文 ↗</a>' : '';
     document.getElementById('rawView').innerHTML = '无法直接读取本站的模块文件（' + esc(err.message) + '）。' +
