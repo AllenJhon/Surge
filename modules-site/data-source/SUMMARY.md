@@ -1,10 +1,10 @@
 # 上游数据摘要 (son.zhiaon.top/data/modules.json)
 
 - 模块总数：1528
-- 数据最新更新时间（max updatedAt）：2026-11-30T08:01:00Z
+- 数据最新更新时间（max updatedAt）：2026-12-01T11:00:58Z
 - 去重作者数：122
 - 带面板模块：137
-- 健康状态：{'ok': 630, 'unknown': 898}
+- 健康状态：{'ok': 631, 'unknown': 897}
 
 ## 失效模块排除（1 个，不发布）
 
@@ -41,8 +41,8 @@
 - BlackSpacee：25
 - NobyDa：22
 - yxjxx：21
-- mickeu：20
 - 许舟：20
+- mickeu：20
 
 ## Top 标签
 
