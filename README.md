@@ -41,7 +41,7 @@ https://raw.githubusercontent.com/AllenJhon/surge/main/Surge-Icons.json
 
 | 模块 | 原作者 | 安装 |
 | --- | --- | --- |
-| 腾讯视频净化 | TG@ZenMoFiShi | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/tencent_video_clean.sgmodule) |
+| 腾讯视频去广告（协议净化版）v1.21 | TG@ZenMoFiShi | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/tencent_video_clean.sgmodule) |
 | YouTube去广告隐藏Shorts版@Aioneas | DivineEngine + app2smile + Maasea + ddgksf2013 + Aioneas · [GitHub](https://github.com/Aioneas/Surge) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/youtube_remove_ads_hide_shorts_aioneas.sgmodule) |
 | 快手去广告 | [可莉🅥](https://github.com/luestr/ProxyResource/blob/main/README.md) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/kuaishou_remove_ads.sgmodule) |
 | 喜马拉雅去广告 | [可莉🅥](https://github.com/luestr/ProxyResource/blob/main/README.md) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/ximalaya_remove_ads.sgmodule) |
@@ -51,16 +51,16 @@ https://raw.githubusercontent.com/AllenJhon/surge/main/Surge-Icons.json
 
 | 模块 | 原作者 | 安装 |
 | --- | --- | --- |
-| 拼多多去广告 | [ZenmoFeiShi](https://github.com/ZenmoFeiShi), [可莉🅥](https://github.com/luestr/ProxyResource/blob/main/README.md) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/pinduoduo_remove_ads.sgmodule) |
+| 拼多多去广告与界面极致精简 | [ZenmoFeiShi](https://github.com/ZenmoFeiShi), [可莉🅥](https://github.com/luestr/ProxyResource/blob/main/README.md) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/pinduoduo_remove_ads.sgmodule) |
 | 淘宝去广告 | [RuCu6](https://github.com/RuCu6) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/taobao_remove_ads.sgmodule) |
-| 京东去广告 | [RuCu6](https://github.com/RuCu6), [Maasea](https://github.com/Maasea) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/jd_remove_ads.sgmodule) |
+| 京东去广告与界面极致精简 | [RuCu6](https://github.com/RuCu6), [Maasea](https://github.com/Maasea) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/jd_remove_ads.sgmodule) |
 | 美柚去广告 | [可莉🅥](https://github.com/luestr/ProxyResource/blob/main/README.md) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/meiyou_remove_ads.sgmodule) |
 
 ### 💬 社交与微信
 
 | 模块 | 原作者 | 安装 |
 | --- | --- | --- |
-| 微博去广告 | [RuCu6](https://github.com/RuCu6), [zmqcherish](https://github.com/zmqcherish) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/weibo_remove_ads.sgmodule) |
+| 微博去广告与极致精简 | [RuCu6](https://github.com/RuCu6), [zmqcherish](https://github.com/zmqcherish) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/weibo_remove_ads.sgmodule) |
 | 微信公众号去广告 | [RuCu6](https://github.com/RuCu6) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/weixin_official_accounts_remove_ads.sgmodule) |
 | 微信小程序去广告 | [可莉🅥](https://github.com/luestr/ProxyResource/blob/main/README.md) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/weixin_mini_programs_remove_ads.sgmodule) |
 | 微信外部链接解锁 | [zZPiglet](https://github.com/zZPiglet) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/weixin_external_link_unlock.sgmodule) |
