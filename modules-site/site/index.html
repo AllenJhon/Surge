@@ -986,6 +986,11 @@ if (window.matchMedia) {
   if (__sysTheme.addEventListener) __sysTheme.addEventListener('change', __followSys);
   else if (__sysTheme.addListener) __sysTheme.addListener(__followSys);
 }
+// 系统外观在页面切到后台时变化，Safari 不会给挂起/往返缓存中的页面补发 change
+// 事件：回到页面时（pageshow / 从隐藏变可见）按当前系统重新算一次。
+var __reapplySys = function(){ if (themeMode() === 'auto') applyTheme(sysTheme()); };
+window.addEventListener('pageshow', __reapplySys);
+document.addEventListener('visibilitychange', function(){ if (!document.hidden) __reapplySys(); });
 var __tn = document.getElementById('topNav'); if (__tn) __tn.addEventListener('click', function(e){
   var b = e.target.closest('[data-nav]'); if (!b) return;
   showView(b.getAttribute('data-nav'));
