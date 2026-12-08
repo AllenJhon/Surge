@@ -24,6 +24,7 @@ upstream produces byte-identical output (no empty sync commits).
 import hashlib
 import json
 import os
+import re
 from urllib.parse import urlparse
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -560,6 +561,15 @@ function relTime(s){
 function sortKey(s){
   return String(s || '').replace(/[^\p{L}\p{N}]+/gu, '').toLowerCase();
 }
+function sortGroup(k){
+  // First-character group for name sort (B14 fix 5a): digits, then Latin
+  // letters, then CJK/other — so AppRemoveAds sorts before 微信, while
+  // Chinese names still compare by pinyin inside their group.
+  var c = (k || '').charAt(0);
+  if (c >= '0' && c <= '9') return 0;
+  if (c >= 'a' && c <= 'z') return 1;
+  return 2;
+}
 function verText(v){
   var t = String(v || '').replace(/^v/, '');
   return t ? 'v' + t : '';
@@ -573,7 +583,7 @@ function authorHtml(a){
   parts.forEach(function(p){
     p = p.trim();
     if (!p) return;
-    var m = p.match(/^(.+?)\[(https?:\/\/[^\]\s]+)\]$/);
+    var m = p.match(/^(.+?)\[(https?:\/\/[^\]\s]+)\]?$/); // trailing ] optional: upstream sometimes drops it (B14 fix 2)
     if (m) out.push('<a href="' + esc(m[2]) + '" target="_blank" rel="noopener">' + esc(m[1].trim()) + '</a>');
     else out.push(esc(p));
   });
@@ -725,7 +735,7 @@ function filtered(){
     if (state.tag && (m.tags || []).indexOf(state.tag) === -1) return false;
     return matches(m, state.q);
   });
-  if (state.sort === 'name') list.sort(function(a, b){ return sortKey(a.name).localeCompare(sortKey(b.name), 'zh'); });
+  if (state.sort === 'name') list.sort(function(a, b){ var ka = sortKey(a.name), kb = sortKey(b.name); return (sortGroup(ka) - sortGroup(kb)) || ka.localeCompare(kb, 'zh'); });
   else if (state.sort === 'rec') list.sort(function(a, b){ return ((b.health === 'ok' ? 1 : 0) - (a.health === 'ok' ? 1 : 0)) || String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')); });
   else list.sort(function(a, b){ return String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')); });
   return list;
@@ -733,7 +743,7 @@ function filtered(){
 function cardHtml(m, rel){
   var health = m.health === 'ok' ? '<span class="badge ok">可用</span>' : '<span class="badge unknown">未检测</span>';
   var panel = m.hasPanel ? '<span class="badge panel">面板</span>' : '';
-  var dupe = (m.dupe > 0) ? '<span class="badge dupe">同名 ' + m.dupe + '</span>' : '';
+  var dupe = (m.dupe > 1) ? '<span class="badge dupe">同名 ' + m.dupe + '</span>' : ''; // dupe is the TOTAL same-name count incl. self (B14 fix 5b)
   var tags = (m.tags || []).slice(0, 4).map(function(t){ return '<span class="tag">' + esc(t) + '</span>'; }).join('');
   var links = '';
   if (BASE_URL) links += '<a class="btn import" href="' + surgeInstallUrl(m) + '">导入 Surge</a>';
@@ -942,7 +952,7 @@ function dayLabel(iso){
 function updRowHtml(m, isLatest){
   return '<div class="upd-row" data-slug="' + esc(m.slug) + '">' +
     '<div class="upd-top"><span class="upd-name">' + esc(m.name) + '</span>' +
-    '<span class="ver-badge">' + esc(verText(m.version)) + '</span>' +
+    (nameHasVersion(m.name) || !verText(m.version) ? '' : '<span class="ver-badge">' + esc(verText(m.version)) + '</span>') +
     '<span class="tag">' + esc((m.category && m.category.name) || '') + '</span>' +
     (isLatest ? '<span class="latest-badge"><span class="latest-dot"></span>最新</span>' : '') +
     '<span class="upd-time">' + esc(relTime(m.updatedAt)) + '</span></div>' +
@@ -950,10 +960,13 @@ function updRowHtml(m, isLatest){
   '</div>';
 }
 function renderHome(){
-  var byCat = {};
+  var byCat = {}, byCatOk = {};
   MODULES.forEach(function(m){
     var c = (m.category && m.category.name) || '未分类';
     if (!byCat[c] || String(m.updatedAt || '') > String(byCat[c].updatedAt || '')) byCat[c] = m;
+    // Featured pick per category: newest healthy ("可用") entry; fall back
+    // to the newest entry when a category has no healthy one (B14 fix 4).
+    if (m.health === 'ok' && (!byCatOk[c] || String(m.updatedAt || '') > String(byCatOk[c].updatedAt || ''))) byCatOk[c] = m;
   });
   var catHtml = CATS.map(function(c){
     var top = byCat[c];
@@ -970,8 +983,8 @@ function renderHome(){
   var newest = MODULES.slice().sort(function(a, b){ return String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')); });
   document.getElementById('homeUpd').innerHTML = newest.slice(0, 5).map(function(m, i){ return updRowHtml(m, i === 0); }).join('');
   document.getElementById('homeLib').innerHTML = newest.slice(0, 6).map(function(m){ return cardHtml(m); }).join('');
-  var feat = CATS.map(function(c){ return byCat[c]; }).filter(Boolean)
-    .sort(function(a, b){ return String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')) || sortKey(a.name).localeCompare(sortKey(b.name), 'zh'); }).slice(0, 6);
+  var feat = CATS.map(function(c){ return byCatOk[c] || byCat[c]; }).filter(Boolean)
+    .sort(function(a, b){ return String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')) || sortKey(a.name).localeCompare(sortKey(b.name), 'zh'); }); // one per category, no top-6 cut (B14 fix 4)
   document.getElementById('featGrid').innerHTML = feat.map(function(m){ return cardHtml(m); }).join('');
 }
 function onCatCardClick(e){
@@ -1173,6 +1186,39 @@ def _metadata_completeness(e):
     return score
 
 
+def _normalize_description(s):
+    """Clean a description for display (B14 fix 1).
+
+    Upstream descriptions sometimes carry literal two-character ``\\n``
+    sequences (JSON-escaped newlines stored as text) which render as-is
+    on cards, in the modal and on the updates page. Turn them into spaces
+    and collapse repeated whitespace; real newlines collapse in HTML
+    rendering anyway, so this is display-neutral for clean descriptions.
+    """
+    s = (s or "").replace("\\r\\n", " ").replace("\\n", " ").replace("\\r", " ")
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def _slug_stem(slug):
+    """Slug minus a trailing version-like number: kill-active-mcp-v9 and
+    kill-active-mcp-v8 share the stem kill-active-mcp; variant slugs such
+    as siri-suggestions-for-proxy keep their full slug as stem."""
+    return re.sub(r"-v?\d+$", "", slug or "")
+
+
+def _slug_version_num(slug):
+    """Trailing version-like number in a slug: kill-active-mcp-v9 -> 9,
+    module-23 -> 23, kill-active-mcp -> 0. Near-dup tie-break only."""
+    m = re.search(r"-v?(\d+)$", slug or "")
+    return int(m.group(1)) if m else 0
+
+
+# Populated by dedupe_entries(): near-duplicate groups merged in the last
+# run, each {"name": ..., "kept": slug, "removed": [slugs]}. main() prints
+# them; sync.py ignores the list (its README total uses len(deduped)).
+LAST_NEAR_DUP_GROUPS = []
+
+
 def dedupe_entries(entries):
     """Drop content-identical modules site-wide (B13, revised).
 
@@ -1184,6 +1230,10 @@ def dedupe_entries(entries):
     metadata, then smallest slug (fully deterministic).
     Returns (kept_entries, removed_count, dup_group_count, no_content_count).
     """
+    # B14 fix 1: normalise descriptions up front so literal \n never
+    # reaches the site data and never splits near-duplicate matching.
+    for e in entries:
+        e["description"] = _normalize_description(e.get("description"))
     groups = {}
     order = []
     no_content = 0
@@ -1216,6 +1266,65 @@ def dedupe_entries(entries):
         dup_groups += 1
         kept.append(best(items))
         removed += len(items) - 1
+
+    # Near-duplicate pass (B14 fix 3): same non-empty name + identical
+    # non-empty description + identical non-empty author + IDENTICAL
+    # updatedAt + identical version + same slug stem (slug minus a trailing
+    # version number) is the same module published twice in one upstream
+    # snapshot. The only group that qualifies is kill-active-mcp v8/v9
+    # (updatedAt 2026-12-06T23:00:50Z, version 1.0.0, stem kill-active-mcp;
+    # the files differ only by one wake-system=0 cron flag plus the script
+    # URL inside stripped #! metadata, so the content-hash pass cannot see
+    # them as identical).
+    #
+    # The extra conditions matter: name+description+author alone would
+    # also merge 11 legitimate variant/version groups that B13 explicitly
+    # keeps (same-name, different content) -- the 8 Siri Suggestions
+    # proxy-group variants and 12 Apple News icon variants (different slug
+    # stems), cf-autorank 0.1.21/0.1.22/0.1.23 (different version fields),
+    # memorytraffic/-nx, vvebo/-gitlab, chatgpt/-2, interface-info
+    # -ncompact/-normal, testflight/download, youjia-tf/qiyou,
+    # stream-all/-mini (all different updatedAt). Winner per group:
+    # highest version-like slug suffix (v9 over v8), then smallest slug
+    # (fully deterministic; updatedAt and version are equal inside a group
+    # by construction).
+    global LAST_NEAR_DUP_GROUPS
+    LAST_NEAR_DUP_GROUPS = []
+    near_groups = {}
+    near_order = []
+    ungrouped = []
+    for e in kept:
+        name = (e.get("name") or "").strip()
+        desc = (e.get("description") or "").strip()
+        auth = (e.get("author") or "").strip()
+        upd = (e.get("updatedAt") or "").strip()
+        ver = (e.get("version") or "").strip()
+        stem = _slug_stem(e.get("slug") or "")
+        if not name or not desc or not auth or not upd:
+            ungrouped.append(e)
+            continue
+        key = (name, desc, auth, upd, ver, stem)
+        if key not in near_groups:
+            near_groups[key] = []
+            near_order.append(key)
+        near_groups[key].append(e)
+    near_kept = list(ungrouped)
+    for key in near_order:
+        items = near_groups[key]
+        if len(items) == 1:
+            near_kept.append(items[0])
+            continue
+        by_slug = sorted(items, key=lambda x: x.get("slug") or "")
+        # sorted() is stable and reverse=True keeps equal keys in input
+        # order, so slug-ascending survives as the final tie-break.
+        winner = sorted(by_slug, key=lambda x: (x.get("updatedAt") or "",
+                                                 _slug_version_num(x.get("slug") or "")),
+                        reverse=True)[0]
+        dropped = [x.get("slug") or "" for x in items if x is not winner]
+        LAST_NEAR_DUP_GROUPS.append({"name": key[0], "kept": winner.get("slug") or "",
+                                     "removed": sorted(dropped)})
+        near_kept.append(winner)
+    kept = near_kept
     # Winners already carry their group's max updatedAt, and groups were
     # visited in updatedAt-desc first-seen order; re-sort to guarantee it.
     kept.sort(key=lambda e: e.get("updatedAt") or "", reverse=True)
@@ -1244,14 +1353,17 @@ def main():
         item["rawUrl"] = item["url"]
         site_entries.append(item)
 
-    # dupe = number of OTHER same-name modules on the site; recompute after
-    # dedup so the "同名 N" badge never counts entries that no longer exist.
+    # dupe = TOTAL number of same-name modules on the site (including
+    # self), recomputed after dedup so the "同名 N" badge matches what a
+    # search for that name returns (B14 fix 5b: it used to count others
+    # only, so MCP showed 同名 5 while search returned 6). cardHtml shows
+    # the badge only when dupe > 1.
     name_counts = {}
     for item in site_entries:
         n = item.get("name") or ""
         name_counts[n] = name_counts.get(n, 0) + 1
     for item in site_entries:
-        item["dupe"] = name_counts[item.get("name") or ""] - 1
+        item["dupe"] = name_counts[item.get("name") or ""]
 
     os.makedirs(os.path.dirname(OUT_DATA), exist_ok=True)
     with open(OUT_DATA, "w", encoding="utf-8") as f:
@@ -1301,9 +1413,13 @@ def main():
     with open(OUT_HTML, "w", encoding="utf-8") as f:
         f.write(html)
 
+    near_removed = sum(len(g["removed"]) for g in LAST_NEAR_DUP_GROUPS)
+    for g in LAST_NEAR_DUP_GROUPS:
+        print(f"  near-dup merged: {g['name']} — kept {g['kept']}, removed {', '.join(g['removed'])}")
     print(f"entries: {len(site_entries)}  max updatedAt: {max_updated}  authors: {authors}  cats: {len(cats)}  topcat: {top_cat}  sources: {sources}"
           + (f"  excluded: {len(excluded)}" if excluded else "")
           + f"  dedup: {total_before_dedup} -> {len(site_entries)} (removed {dedup_removed} in {dedup_groups} content-identical groups"
+          + (f" + {near_removed} in {len(LAST_NEAR_DUP_GROUPS)} near-duplicate groups" if LAST_NEAR_DUP_GROUPS else "")
           + (f", {dedup_no_content} without content kept" if dedup_no_content else "") + ")")
     print(f"wrote {OUT_DATA} ({os.path.getsize(OUT_DATA)} bytes)")
     print(f"wrote {OUT_HTML} ({os.path.getsize(OUT_HTML)} bytes)")
