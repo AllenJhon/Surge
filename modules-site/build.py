@@ -21,6 +21,7 @@ Safe to re-run; output is fully deterministic — the snapshot stamp comes
 from the data's max updatedAt, never wall-clock time, so an unchanged
 upstream produces byte-identical output (no empty sync commits).
 """
+import hashlib
 import json
 import os
 from urllib.parse import urlparse
@@ -29,6 +30,7 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(BASE, "data-source", "modules.json")
 OUT_DATA = os.path.join(BASE, "site", "data", "modules.json")
 OUT_HTML = os.path.join(BASE, "site", "index.html")
+M_DIR = os.path.join(BASE, "site", "m")
 
 TEMPLATE = r"""<!DOCTYPE html>
 <html lang="zh-CN">
@@ -60,8 +62,10 @@ header h1{font-size:17px;font-weight:650;letter-spacing:-.01em;white-space:nowra
 .sub-head{padding:28px 4px 4px}
 .sub-head h1{font-size:clamp(30px,7vw,38px);font-weight:600;letter-spacing:-.028em;line-height:1.08;margin-top:10px}
 .sub-head p{color:var(--muted);font-size:14px;margin-top:12px;line-height:1.7;max-width:560px}
-.disc-tools{position:sticky;top:57px;z-index:20;padding:14px 0 12px;background:var(--bar-bg);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border-bottom:1px solid var(--bar-line);box-shadow:0 8px 24px rgba(16,24,40,.06)}
-.disc-tools::after{content:"";position:absolute;left:0;right:0;top:100%;height:18px;background:linear-gradient(to bottom,var(--bar-bg),transparent);pointer-events:none}
+.disc-tools{position:sticky;top:57px;z-index:20;padding:14px 0 12px;background:var(--bg);border-bottom:1px solid var(--bar-line);box-shadow:0 8px 24px rgba(16,24,40,.06);transition:transform .28s ease,opacity .28s ease}
+.disc-tools.tools-hidden{transform:translateY(-150%);opacity:0;pointer-events:none}
+#grid{scroll-margin-top:190px}
+#homeCats{scroll-margin-top:70px}
 .disc-tools-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
 .sortseg{display:flex;gap:2px;background:var(--card);border:1px solid var(--line-strong);border-radius:10px;padding:2px;overflow-x:auto;scrollbar-width:none}
 .sortseg::-webkit-scrollbar{display:none}
@@ -125,7 +129,7 @@ header h1{font-size:17px;font-weight:650;letter-spacing:-.01em;white-space:nowra
 #q:focus{border-color:var(--accent)}
 .btn{padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font-size:14px;cursor:pointer;white-space:nowrap;font-family:inherit}
 .btn.on{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
-main{padding:12px 12px calc(108px + env(safe-area-inset-bottom));max-width:1060px;margin:0 auto}
+main{padding:12px 12px calc(150px + env(safe-area-inset-bottom));max-width:1060px;margin:0 auto}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
 @property --rb-angle{syntax:'<angle>';initial-value:0deg;inherits:false}
 @keyframes rb-spin{to{--rb-angle:360deg}}
@@ -141,10 +145,13 @@ main{padding:12px 12px calc(108px + env(safe-area-inset-bottom));max-width:1060p
 .card-top .badge{margin-left:auto}
 .card h3{font-size:17px;font-weight:600;letter-spacing:-.01em;padding-right:30px;margin-top:5px}
 .meta{font-size:12.5px;color:var(--faint);margin-top:5px}
+.card .meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .meta a{color:var(--faint);text-decoration:none}
+.card .meta a:hover{color:var(--accent);text-decoration:underline}
 .desc{font-size:14px;color:var(--muted);margin-top:8px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tags{margin-top:10px;display:flex;flex-wrap:wrap;gap:5px}
 .tag{background:var(--inset);border-radius:6px;padding:2px 7px;font-size:12px;color:var(--muted)}
-.badge{display:inline-block;border-radius:6px;padding:2px 7px;font-size:11.5px;margin-left:5px;vertical-align:1px}
+.badge{display:inline-block;border-radius:6px;padding:2px 7px;font-size:11.5px;margin-left:5px;vertical-align:1px;white-space:nowrap}
 .badge.panel{background:var(--accent-tint);color:var(--accent-soft)}
 .badge.ok{background:var(--ok-bg);color:var(--ok)}
 .badge.unknown{background:var(--warn-bg);color:var(--warn)}
@@ -171,9 +178,9 @@ footer{color:var(--faint);font-size:12.5px;text-align:center;padding:18px 12px 2
 .about b{font-size:14px;color:var(--text)}
 .about a{color:var(--accent);text-decoration:none}
 .about a:hover{text-decoration:underline}
-.modal-bg{position:fixed;inset:0;background:var(--scrim);z-index:50;display:flex;align-items:flex-end;justify-content:center;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility 0s linear .25s}
+.modal-bg{position:fixed;inset:0;background:var(--scrim);z-index:60;display:flex;align-items:flex-end;justify-content:center;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility 0s linear .25s}
 .modal-bg.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .25s ease}
-.modal{background:var(--card);width:100%;max-width:720px;max-height:88vh;overflow-y:auto;border-radius:16px 16px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));transform:translateY(28px);transition:transform .28s cubic-bezier(.22,1,.36,1)}
+.modal{position:relative;background:var(--card);width:100%;max-width:720px;max-height:88vh;overflow-y:auto;border-radius:16px 16px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));transform:translateY(28px);transition:transform .28s cubic-bezier(.22,1,.36,1)}
 .modal-bg.open .modal{transform:none}
 .modal h2{font-size:19px;font-weight:700;letter-spacing:-.01em;padding-right:60px;margin-top:4px}
 .modal .meta{margin-top:6px}
@@ -297,6 +304,7 @@ body{padding-bottom:92px}
 .upd-name{font-size:16px;font-weight:600}
 .upd-time{margin-left:auto;font-size:12.5px;color:var(--faint);white-space:nowrap}
 .upd-desc{font-size:13px;color:var(--muted);margin-top:4px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+body.modal-open .nav,body.modal-open .theme-menu{opacity:0;visibility:hidden;pointer-events:none}
 @media(min-width:700px){.modal-bg{align-items:center;padding:20px}.modal{border-radius:16px}}
 </style>
 </head>
@@ -334,7 +342,7 @@ body{padding-bottom:92px}
           <button class="statcard" onclick="showView('discover')">
             <span class="stat-top"><span class="stat-label">模块来源</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
             <span class="stat-value">__SOURCES__</span>
-            <span class="stat-hint">已接入的上游仓库</span>
+            <span class="stat-hint">已接入的上游来源</span>
           </button>
           <button class="statcard" onclick="showView('updates')">
             <span class="stat-top"><span class="stat-label">最近更新</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
@@ -543,6 +551,37 @@ function relTime(s){
   if (days < 30) return days + '天前';
   return fmtDate(s);
 }
+function sortKey(s){
+  return String(s || '').replace(/[^\p{L}\p{N}]+/gu, '').toLowerCase();
+}
+function verText(v){
+  var t = String(v || '').replace(/^v/, '');
+  return t ? 'v' + t : '';
+}
+function nameHasVersion(n){
+  return /v?\d+(?:\.\d+){1,2}(?:-[0-9A-Za-z.-]+)?\s*$/.test(String(n || ''));
+}
+function authorHtml(a){
+  var parts = String(a || '').split(',');
+  var out = [];
+  parts.forEach(function(p){
+    p = p.trim();
+    if (!p) return;
+    var m = p.match(/^(.+?)\[(https?:\/\/[^\]\s]+)\]$/);
+    if (m) out.push('<a href="' + esc(m[2]) + '" target="_blank" rel="noopener">' + esc(m[1].trim()) + '</a>');
+    else out.push(esc(p));
+  });
+  return out.join('、');
+}
+function repoOwnerInfo(u){
+  var m = String(u || '').match(/^(?:https?:\/\/)?(?:www\.)?github\.com\/([^\/\s?#]+)/i);
+  if (!m) return null;
+  return { key: m[1].toLowerCase(), name: m[1] };
+}
+function repoOwner(u){
+  var i = repoOwnerInfo(u);
+  return i ? i.key : '';
+}
 
 var catCounts = {}, tagCounts = {};
 MODULES.forEach(function(m){
@@ -554,13 +593,10 @@ var CATS = Object.keys(catCounts).sort(function(a, b){ return catCounts[b] - cat
 var TOP_TAGS = Object.keys(tagCounts).sort(function(a, b){ return tagCounts[b] - tagCounts[a]; }).slice(0, 14);
 var ownerCounts = {}, ownerRepo = {};
 MODULES.forEach(function(m){
-  var u = (m.repositoryUrl || '').replace(/\/$/, '');
-  if (u.indexOf('github.com') === -1) return;
-  var parts = u.replace(/^https?:\/\/github\.com\//i, '').split('/');
-  if (parts.length < 2) return;
-  var key = (parts[0] + '/' + parts[1]).toLowerCase();
-  ownerCounts[key] = (ownerCounts[key] || 0) + 1;
-  ownerRepo[key] = parts[0];
+  var info = repoOwnerInfo(m.repositoryUrl);
+  if (!info) return;
+  ownerCounts[info.key] = (ownerCounts[info.key] || 0) + 1;
+  if (!ownerRepo[info.key]) ownerRepo[info.key] = info.name;
 });
 var SOURCES = Object.keys(ownerCounts).sort(function(a, b){ return ownerCounts[b] - ownerCounts[a]; });
 var panelCount = MODULES.filter(function(m){ return m.hasPanel; }).length;
@@ -575,7 +611,7 @@ function renderActive(){
   var bar = document.getElementById('activeFilters');
   if (!hasFilters()) { bar.style.display = 'none'; bar.innerHTML = ''; return; }
   var h = '<span class="af-label">当前筛选</span>';
-  if (state.owner) h += afChip('来源：' + esc(state.owner), 'owner');
+  if (state.owner) h += afChip('来源：' + esc(ownerRepo[state.owner] || state.owner), 'owner');
   if (state.cat !== 'all') h += afChip(esc(state.cat), 'cat');
   if (state.tag) h += afChip('#' + esc(state.tag), 'tag');
   if (state.panelOnly) h += afChip('含面板 [Panel]', 'panel');
@@ -677,13 +713,13 @@ function matches(m, q){
 }
 function filtered(){
   var list = MODULES.filter(function(m){
-    if (state.owner && (m.repositoryUrl || '').toLowerCase().indexOf(state.owner.toLowerCase()) === -1) return false;
+    if (state.owner && repoOwner(m.repositoryUrl) !== state.owner) return false;
     if (state.panelOnly && !m.hasPanel) return false;
     if (state.cat !== 'all' && ((m.category && m.category.name) || '未分类') !== state.cat) return false;
     if (state.tag && (m.tags || []).indexOf(state.tag) === -1) return false;
     return matches(m, state.q);
   });
-  if (state.sort === 'name') list.sort(function(a, b){ return String(a.name).localeCompare(String(b.name), 'zh'); });
+  if (state.sort === 'name') list.sort(function(a, b){ return sortKey(a.name).localeCompare(sortKey(b.name), 'zh'); });
   else if (state.sort === 'rec') list.sort(function(a, b){ return ((b.health === 'ok' ? 1 : 0) - (a.health === 'ok' ? 1 : 0)) || String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')); });
   else list.sort(function(a, b){ return String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')); });
   return list;
@@ -698,9 +734,9 @@ function cardHtml(m, rel){
   var isNew = m.updatedAt && (Date.now() - new Date(m.updatedAt).getTime() < 7*24*3600*1000);
   return '<article class="card' + (isNew ? ' is-new' : '') + '" data-slug="' + esc(m.slug) + '">' +
     '<button class="star' + (favs[m.slug] ? ' fav' : '') + '" data-star="' + esc(m.slug) + '" aria-label="收藏">' + (favs[m.slug] ? '★' : '☆') + '</button>' +
-    '<div class="card-top"><span class="cat">' + esc((m.category && m.category.name) || '未分类') + '</span><span class="ver">' + esc(m.version || '') + '</span>' + health + '</div>' +
-    '<h3>' + esc(m.name) + panel + dupe + '</h3>' +
-    '<div class="meta">作者：' + esc(m.author || '') + ' · 更新 ' + esc(fmtDate(m.updatedAt)) + (rel ? ' · ' + esc(rel) : '') + '</div>' +
+    '<div class="card-top"><span class="cat">' + esc((m.category && m.category.name) || '未分类') + '</span><span class="ver">' + esc(verText(m.version)) + '</span>' + health + dupe + '</div>' +
+    '<h3>' + esc(m.name) + panel + '</h3>' +
+    '<div class="meta">作者：' + authorHtml(m.author) + ' · 更新 ' + esc(fmtDate(m.updatedAt)) + (rel ? ' · ' + esc(rel) : '') + '</div>' +
     '<div class="desc">' + esc(m.description || '') + '</div>' +
     '<div class="tags">' + tags + '</div>' +
     '<div class="src-links">' + links + '</div></article>';
@@ -711,7 +747,7 @@ function render(){
   if (state.page > totalPages) state.page = totalPages;
   document.getElementById('count').textContent = '共 ' + list.length + ' 个模块';
   document.getElementById('empty').style.display = list.length ? 'none' : 'block';
-  document.getElementById('grid').innerHTML = list.slice((state.page - 1) * PAGE_SIZE, state.page * PAGE_SIZE).map(cardHtml).join('');
+  document.getElementById('grid').innerHTML = list.slice((state.page - 1) * PAGE_SIZE, state.page * PAGE_SIZE).map(function(m){ return cardHtml(m); }).join('');
   document.getElementById('pager').style.display = list.length > PAGE_SIZE ? 'flex' : 'none';
   document.getElementById('pagePrev').disabled = state.page <= 1;
   document.getElementById('pageNext').disabled = state.page >= totalPages;
@@ -779,13 +815,13 @@ function openDetail(slug){
     : '<span class="btn disabled" title="需部署到线上后可用">导入 Surge</span>';
   document.getElementById('modal').innerHTML =
     '<button class="btn close" id="modalClose">关闭 ✕</button>' +
-    '<div class="card-top"><span class="cat">' + esc((m.category && m.category.name) || '') + '</span><span class="ver">' + esc(m.version || '') + '</span></div>' +
+    '<div class="card-top"><span class="cat">' + esc((m.category && m.category.name) || '') + '</span><span class="ver">' + esc(verText(m.version)) + '</span></div>' +
     '<h2>' + esc(m.name) + '</h2>' +
-    '<div class="meta">作者：' + esc(m.author || '') + ' · ' + esc((m.category && m.category.name) || '') + ' · v' + esc(String(m.version || '').replace(/^v/, '')) + ' · 更新 ' + esc(fmtDate(m.updatedAt)) + '</div>' +
+    '<div class="meta">作者：' + authorHtml(m.author) + ' · ' + esc((m.category && m.category.name) || '') + ' · ' + esc(verText(m.version)) + ' · 更新 ' + esc(fmtDate(m.updatedAt)) + '</div>' +
     '<div class="desc-full">' + esc(m.description || '') + '</div>' +
     '<div class="tags" style="margin-top:10px">' + (m.tags || []).map(function(t){ return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</div>' +
     dupeHtml +
-    '<div class="kv"><div><span>作者：</span>' + esc(m.author || '') + '</div>' + repo + up +
+    '<div class="kv"><div><span>作者：</span>' + authorHtml(m.author) + '</div>' + repo + up +
     '<div><span>安装链接：</span><span id="instUrl">' + esc(url) + '</span></div></div>' +
     '<div class="linkrow"><div class="group">' + surgeBtn + '</div>' +
       '<div class="group"><button class="btn ghost" id="copyInst">' + ICO_LINK + '复制链接</button>' +
@@ -796,6 +832,7 @@ function openDetail(slug){
     '<div class="preview-summary" id="previewSummary" style="display:none"></div>' +
     '<pre class="raw" id="rawView" style="display:none">加载中…</pre>';
   document.getElementById('modalBg').classList.add('open');
+  document.body.classList.add('modal-open');
   document.getElementById('modalClose').addEventListener('click', closeDetail);
   document.getElementById('copyInst').addEventListener('click', function(){ copyText(url, this); });
   document.getElementById('detailBtn').addEventListener('click', function(){
@@ -878,7 +915,7 @@ function highlightModule(text){
   if (lines.length > LIMIT) html += '\n<span class="com"># …文件较大，仅显示前 ' + LIMIT + ' 行（共 ' + lines.length + ' 行），完整内容请下载查看</span>';
   return html;
 }
-function closeDetail(){ document.getElementById('modalBg').classList.remove('open'); currentSlug = null; }
+function closeDetail(){ document.getElementById('modalBg').classList.remove('open'); document.body.classList.remove('modal-open'); currentSlug = null; }
 document.getElementById('modalBg').addEventListener('click', function(e){ if (e.target === this) closeDetail(); });
 document.getElementById('modal').addEventListener('click', function(e){ var d = e.target.closest('[data-dupe]'); if (d) openDetail(d.getAttribute('data-dupe')); });
 document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeDetail(); });
@@ -899,7 +936,7 @@ function dayLabel(iso){
 function updRowHtml(m, isLatest){
   return '<div class="upd-row" data-slug="' + esc(m.slug) + '">' +
     '<div class="upd-top"><span class="upd-name">' + esc(m.name) + '</span>' +
-    '<span class="ver-badge">v' + esc(String(m.version || '').replace(/^v/, '')) + '</span>' +
+    '<span class="ver-badge">' + esc(verText(m.version)) + '</span>' +
     '<span class="tag">' + esc((m.category && m.category.name) || '') + '</span>' +
     (isLatest ? '<span class="latest-badge"><span class="latest-dot"></span>最新</span>' : '') +
     '<span class="upd-time">' + esc(relTime(m.updatedAt)) + '</span></div>' +
@@ -917,7 +954,7 @@ function renderHome(){
     var tags = top ? (top.tags || []).slice(0, 3).map(function(t){ return '<span class="tag">' + esc(t) + '</span>'; }).join('') : '';
     return '<div class="catcard" data-catgo="' + esc(c) + '">' +
       '<div class="cat-eyebrow">' + esc(c) + ' <span>' + catCounts[c] + ' 个</span></div>' +
-      (top ? '<h4>' + esc(top.name) + '<span class="ver">' + esc(top.version || '') + '</span></h4>' +
+      (top ? '<h4>' + esc(top.name) + (nameHasVersion(top.name) || !verText(top.version) ? '' : ' <span class="ver">' + esc(verText(top.version)) + '</span>') + '</h4>' +
       '<p class="cat-desc">' + esc(top.description || '') + '</p>' +
       '<div class="tags">' + tags + '</div>' : '') +
       '<div class="go">查看全部 →</div></div>';
@@ -925,10 +962,10 @@ function renderHome(){
   document.getElementById('catGrid').innerHTML = catHtml;
   document.getElementById('discCatGrid').innerHTML = catHtml;
   var newest = MODULES.slice().sort(function(a, b){ return String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')); });
-  document.getElementById('homeUpd').innerHTML = newest.slice(0, 5).map(updRowHtml).join('');
+  document.getElementById('homeUpd').innerHTML = newest.slice(0, 5).map(function(m, i){ return updRowHtml(m, i === 0); }).join('');
   document.getElementById('homeLib').innerHTML = newest.slice(0, 6).map(function(m){ return cardHtml(m); }).join('');
   var feat = CATS.map(function(c){ return byCat[c]; }).filter(Boolean)
-    .sort(function(a, b){ return String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')); }).slice(0, 6);
+    .sort(function(a, b){ return String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')) || sortKey(a.name).localeCompare(sortKey(b.name), 'zh'); }).slice(0, 6);
   document.getElementById('featGrid').innerHTML = feat.map(function(m){ return cardHtml(m); }).join('');
 }
 function onCatCardClick(e){
@@ -1032,10 +1069,11 @@ window.addEventListener('hashchange', function(){
   if (['home','discover','fav','updates'].indexOf(v) !== -1 && v !== currentView) showView(v);
 });
 var __nav = document.getElementById('bottomNav'), __navT = null;
-function __navShow(){ if (__nav) __nav.classList.remove('nav-hidden'); }
+var __tools = document.querySelector('.disc-tools'), __search = document.getElementById('q');
+function __navShow(){ if (__nav) __nav.classList.remove('nav-hidden'); if (__tools) __tools.classList.remove('tools-hidden'); }
 window.addEventListener('scroll', function(){
   if (!__nav) return;
-  if ((window.scrollY || 0) > 4) { __nav.classList.add('nav-hidden'); if (__tm) __tm.classList.remove('open'); }
+  if ((window.scrollY || 0) > 4) { __nav.classList.add('nav-hidden'); if (__tm) __tm.classList.remove('open'); if (__tools && currentView === 'discover' && document.activeElement !== __search) __tools.classList.add('tools-hidden'); }
   clearTimeout(__navT);
   __navT = setTimeout(__navShow, 100);
 }, {passive:true});
@@ -1065,6 +1103,119 @@ def load_excluded():
         return {e["slug"] for e in json.load(f)}
 
 
+def _normalize_module_text(text):
+    """Normalise module file content for comparison (B13).
+
+    Unify line endings, strip each line's leading/trailing whitespace, drop
+    blank lines and header metadata lines (#!name, #!desc, #!author, ...),
+    so the same module republished under a different name still matches.
+    """
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    out = []
+    for line in text.split("\n"):
+        s = line.strip()
+        if not s or s.startswith("#!"):
+            continue
+        out.append(s)
+    return "\n".join(out)
+
+
+def _module_content_hash(entry):
+    """SHA-256 of an entry's normalised module content, or None.
+
+    Content comes from the downloaded file site/m/<slug>.sgmodule (written
+    by sync.py from the entry's rawUrl); if the file is missing, fall back
+    to fetching rawUrl directly. None means no content could be obtained —
+    such entries are never treated as duplicates.
+    """
+    slug = entry.get("slug") or ""
+    path = os.path.join(M_DIR, slug + ".sgmodule")
+    text = None
+    try:
+        with open(path, encoding="utf-8-sig", errors="replace") as f:
+            text = f.read()
+    except OSError:
+        pass
+    if text is None:
+        url = entry.get("rawUrl") or ""
+        if url:
+            try:
+                import urllib.request
+                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                with urllib.request.urlopen(req, timeout=10) as resp:
+                    text = resp.read().decode("utf-8-sig", errors="replace")
+            except Exception:
+                text = None
+    if text is None:
+        return None
+    return hashlib.sha256(_normalize_module_text(text).encode("utf-8")).hexdigest()
+
+
+def _metadata_completeness(e):
+    """Metadata-completeness score, only used to break exact ties: longer
+    description (50-char buckets, so wording noise can't decide), author and
+    non-default version present, tags, panel."""
+    desc = e.get("description") or ""
+    tags = e.get("tags") or []
+    score = (len(desc) // 50) * 10 + 20 * len(tags)
+    if e.get("author"):
+        score += 20
+    if (e.get("version") or "") not in ("", "1.0.0"):
+        score += 20
+    if e.get("hasPanel"):
+        score += 50
+    return score
+
+
+def dedupe_entries(entries):
+    """Drop content-identical modules site-wide (B13, revised).
+
+    Two entries are duplicates when their module files are identical after
+    normalisation, whatever their names are; same-name entries with
+    different content are different modules and are all kept (still
+    distinguished by the "同名 N" badge, recomputed after dedup). Winner
+    per group: newest updatedAt, then health ok, then most complete
+    metadata, then smallest slug (fully deterministic).
+    Returns (kept_entries, removed_count, dup_group_count, no_content_count).
+    """
+    groups = {}
+    order = []
+    no_content = 0
+    for e in entries:
+        h = _module_content_hash(e)
+        if h is None:
+            h = "__unique__" + (e.get("slug") or "")
+            no_content += 1
+        if h not in groups:
+            groups[h] = []
+            order.append(h)
+        groups[h].append(e)
+
+    def best(items):
+        by_slug = sorted(items, key=lambda x: x.get("slug") or "")
+        # sorted() is stable and reverse=True keeps equal keys in input
+        # order, so slug-ascending survives as the final tie-break.
+        return sorted(by_slug, key=lambda x: (x.get("updatedAt") or "",
+                                               1 if x.get("health") == "ok" else 0,
+                                               _metadata_completeness(x)), reverse=True)[0]
+
+    kept = []
+    removed = 0
+    dup_groups = 0
+    for h in order:
+        items = groups[h]
+        if len(items) == 1:
+            kept.append(items[0])
+            continue
+        dup_groups += 1
+        kept.append(best(items))
+        removed += len(items) - 1
+    # Winners already carry their group's max updatedAt, and groups were
+    # visited in updatedAt-desc first-seen order; re-sort to guarantee it.
+    kept.sort(key=lambda e: e.get("updatedAt") or "", reverse=True)
+    return kept, removed, dup_groups, no_content
+
+
 def main():
     with open(SRC, encoding="utf-8") as f:
         entries = json.load(f)
@@ -1076,6 +1227,9 @@ def main():
     entries.sort(key=lambda e: e.get("updatedAt") or "", reverse=True)
     max_updated = max((e.get("updatedAt") or "" for e in entries), default="")
 
+    total_before_dedup = len(entries)
+    entries, dedup_removed, dedup_groups, dedup_no_content = dedupe_entries(entries)
+
     site_entries = []
     for e in entries:
         item = dict(e)
@@ -1083,6 +1237,15 @@ def main():
         item["url"] = f"/m/{e['slug']}.sgmodule"
         item["rawUrl"] = item["url"]
         site_entries.append(item)
+
+    # dupe = number of OTHER same-name modules on the site; recompute after
+    # dedup so the "同名 N" badge never counts entries that no longer exist.
+    name_counts = {}
+    for item in site_entries:
+        n = item.get("name") or ""
+        name_counts[n] = name_counts.get(n, 0) + 1
+    for item in site_entries:
+        item["dupe"] = name_counts[item.get("name") or ""] - 1
 
     os.makedirs(os.path.dirname(OUT_DATA), exist_ok=True)
     with open(OUT_DATA, "w", encoding="utf-8") as f:
@@ -1104,8 +1267,8 @@ def main():
         host = p.netloc.lower()
         parts = [x for x in p.path.split("/") if x]
         if host in ("github.com", "www.github.com") or "githubusercontent" in host:
-            if len(parts) >= 2:
-                return f"github.com/{parts[0]}/{parts[1]}"
+            if parts:
+                return f"github.com/{parts[0]}"
         if host:
             return host + ("/" + parts[0] if parts else "")
         return None
@@ -1133,7 +1296,9 @@ def main():
         f.write(html)
 
     print(f"entries: {len(site_entries)}  max updatedAt: {max_updated}  authors: {authors}  cats: {len(cats)}  topcat: {top_cat}  sources: {sources}"
-          + (f"  excluded: {len(excluded)}" if excluded else ""))
+          + (f"  excluded: {len(excluded)}" if excluded else "")
+          + f"  dedup: {total_before_dedup} -> {len(site_entries)} (removed {dedup_removed} in {dedup_groups} content-identical groups"
+          + (f", {dedup_no_content} without content kept" if dedup_no_content else "") + ")")
     print(f"wrote {OUT_DATA} ({os.path.getsize(OUT_DATA)} bytes)")
     print(f"wrote {OUT_HTML} ({os.path.getsize(OUT_HTML)} bytes)")
 

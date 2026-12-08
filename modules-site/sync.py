@@ -21,6 +21,8 @@ import sys
 import time
 import urllib.request
 
+from build import dedupe_entries  # content dedup; decides what the site publishes
+
 BASE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BASE)
 
@@ -95,7 +97,7 @@ def download_one(entry, retries: int = 3) -> str:
     return last_err
 
 
-def write_summary(entries: list) -> None:
+def write_summary(entries: list, published: int | None = None) -> None:
     cats = collections.Counter()
     authors = collections.Counter()
     tags = collections.Counter()
@@ -130,7 +132,9 @@ def write_summary(entries: list) -> None:
                     "排除规则：全部外部资源 URL 均已失效，或仓库地址 404；"
                     "仅含规则、无外部资源的模块保留；403/429/401 判为未知（例如 kelee.one"
                     " 在本机被 Cloudflare 屏蔽），不作失效处理。\n")
-            f.write(f"- 上游总数 {len(entries)} 个，发布 {len(entries) - len(excluded)} 个。\n\n")
+            pub = published if published is not None else len(entries) - len(excluded)
+            f.write(f"- 上游总数 {len(entries)} 个，发布 {pub} 个"
+                    + ("（按内容去重后）" if published is not None else "") + "。\n\n")
             for e in excluded:
                 f.write(f"- {e['slug']}（{e.get('name', '')}）：{e.get('reason', '')}\n")
         f.write("\n## 分类统计\n\n")
@@ -229,7 +233,11 @@ def main() -> int:
 
     with open(SRC, "w", encoding="utf-8") as f:
         json.dump(upstream, f, ensure_ascii=False)
-    write_summary(upstream)
+    # Content dedup (build.py) decides what the site actually publishes;
+    # README total and SUMMARY "发布" count must use the deduped number.
+    deduped, _, _, _ = dedupe_entries(
+        [e for e in upstream if e.get("slug") not in excluded_slugs])
+    write_summary(upstream, published=len(deduped))
 
     r = subprocess.run([sys.executable, os.path.join(BASE, "build.py")],
                        capture_output=True, text=True)
@@ -238,7 +246,7 @@ def main() -> int:
         print(r.stderr, file=sys.stderr)
         print("错误：build.py 失败，站点未更新", file=sys.stderr)
         return 1
-    update_readme_total(len(upstream) - len(excluded_slugs))
+    update_readme_total(len(deduped))
 
     print(f"同步完成：新增 {len(added)} · 更新 {len(updated)} · 删除 {len(removed)}"
           + (f" · 强制重下 {len(to_fetch)}" if args.force else ""))
