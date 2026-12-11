@@ -2,6 +2,12 @@
 
 Surge 相关的收集：图标合集 + 自用模块。
 
+## 模块索引站
+
+1,530 个 Surge 模块的索引站（数据引用自 [son.zhiaon.top](https://son.zhiaon.top)，每日自动同步上游更新），支持搜索、收藏、一键安装和模块内容预览：
+
+https://surge-modules-952.pages.dev
+
 ## 图标合集
 
 8 个上游图标库合并而成，4,194 个图标（去重后）。
