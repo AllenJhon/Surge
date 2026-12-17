@@ -33,7 +33,7 @@ https://raw.githubusercontent.com/AllenJhon/surge/main/Surge-Icons.json
 
 ## 模块
 
-以下 29 个模块从 Surge 现装版本导出，原作者见表。
+以下 30 个模块从 Surge 现装版本导出，原作者见表。
 
 安装方法：Surge → 模块 → 右上角 + → 粘贴模块链接。
 
@@ -45,7 +45,7 @@ https://raw.githubusercontent.com/AllenJhon/surge/main/Surge-Icons.json
 | YouTube去广告隐藏Shorts版@Aioneas | DivineEngine + app2smile + Maasea + ddgksf2013 + Aioneas · [GitHub](https://github.com/Aioneas/Surge) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/youtube_remove_ads_hide_shorts_aioneas.sgmodule) |
 | 快手去广告 | [可莉🅥](https://github.com/luestr/ProxyResource/blob/main/README.md) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/kuaishou_remove_ads.sgmodule) |
 | 喜马拉雅去广告 | [可莉🅥](https://github.com/luestr/ProxyResource/blob/main/README.md) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/ximalaya_remove_ads.sgmodule) |
-| 爱奇艺去广告-修复版 | [可莉🅥](https://github.com/luestr/ProxyResource/blob/main/README.md) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/iQiYi_remove_ads_fixed.sgmodule) |
+| 爱奇艺 | 奶思 · [GitHub](https://github.com/fmz200/wool_scripts) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/iqiyi_remove_ads.sgmodule) |
 | QQ音乐签到与金币任务 | TG@ZenMoFiShi · [GitHub](https://github.com/ZenmoFeiShi/Qx/blob/main/qqmusic.js)（Surge 移植） | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/qqmusic_sign.sgmodule) |
 
 ### 🛒 购物生活
@@ -70,7 +70,7 @@ https://raw.githubusercontent.com/AllenJhon/surge/main/Surge-Icons.json
 
 | 模块 | 原作者 | 安装 |
 | --- | --- | --- |
-| 高德地图去广告 | [可莉🅥](https://github.com/luestr/ProxyResource/blob/main/README.md) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/amap_remove_ads.sgmodule) |
+| Hey高德地图！ | [Hey-sayiwanna](https://github.com/Hey-sayiwanna) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/amap_remove_ads.sgmodule) |
 | 12306去广告 | [RuCu6](https://github.com/RuCu6), [可莉🅥](https://github.com/luestr/ProxyResource/blob/main/README.md) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/12306_remove_ads.sgmodule) |
 
 ### 📱 其他应用
@@ -81,6 +81,7 @@ https://raw.githubusercontent.com/AllenJhon/surge/main/Surge-Icons.json
 | 威锋去广告 | [可莉🅥](https://github.com/luestr/ProxyResource/blob/main/README.md) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/weifeng_remove_ads.sgmodule) |
 | WiFi万能钥匙 | 奶思 · [GitHub](https://github.com/fmz200/wool_scripts/raw/main/Surge/module/split/partW/WiFiMasterKey.sgmodule) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/wifi_master_key.sgmodule) |
 | 中国联通 去广告 | — | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/china_unicom_remove_ads.sgmodule) |
+| 腾讯手机管家 | 奶思 · [GitHub](https://github.com/fmz200/wool_scripts) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/tencent_mobile_manager.sgmodule) |
 
 ### 📖 阅读
 
