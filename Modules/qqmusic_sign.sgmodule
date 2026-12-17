@@ -1,0 +1,12 @@
+#!name=QQ音乐签到与金币任务
+#!desc=自动签到、领签到奖励、做全部金币任务（含模拟看视频广告、抽奖、吃饭/睡觉打卡），结果弹通知。原作 TG@ZenMoFiShi 的 Quantumult X 脚本 qqmusic.js，Surge 兼容版。用法：启用后打开一次 QQ 音乐金币签到页抓凭证，再打开一次视频任务页抓广告模板；之后每 5 分钟自动跑（脚本内有 25 分钟锁，不会重复跑）。需要 MITM 开启且证书已信任。
+#!author=TG@ZenMoFiShi（Surge 移植）
+#!homepage=https://github.com/ZenmoFeiShi/Qx/blob/main/qqmusic.js
+#!category=签到任务
+
+[Script]
+QQ音乐抓凭证 = type=http-request,pattern=^https:\/\/(?:u6\.y\.qq\.com\/cgi-bin\/musics\.fcg\?.*_webcgikey=(?:GetSignInSummary|TaskActDataReport).*|tmead\.y\.qq\.com\/maproxy\/getInfo),requires-body=1,max-size=1048576,timeout=10,script-path=https://raw.githubusercontent.com/AllenJhon/Surge/main/Scripts/qqmusic.js,script-update-interval=86400
+QQ音乐全部任务 = type=cron,cronexp="*/5 * * * *",wake-system=1,timeout=600,script-path=https://raw.githubusercontent.com/AllenJhon/Surge/main/Scripts/qqmusic.js,script-update-interval=86400
+
+[MITM]
+hostname = %APPEND% u6.y.qq.com, tmead.y.qq.com

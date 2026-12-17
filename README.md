@@ -33,7 +33,7 @@ https://raw.githubusercontent.com/AllenJhon/surge/main/Surge-Icons.json
 
 ## 模块
 
-以下 28 个模块从 Surge 现装版本导出，原作者见表。
+以下 29 个模块从 Surge 现装版本导出，原作者见表。
 
 安装方法：Surge → 模块 → 右上角 + → 粘贴模块链接。
 
@@ -46,6 +46,7 @@ https://raw.githubusercontent.com/AllenJhon/surge/main/Surge-Icons.json
 | 快手去广告 | [可莉🅥](https://github.com/luestr/ProxyResource/blob/main/README.md) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/kuaishou_remove_ads.sgmodule) |
 | 喜马拉雅去广告 | [可莉🅥](https://github.com/luestr/ProxyResource/blob/main/README.md) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/ximalaya_remove_ads.sgmodule) |
 | 爱奇艺去广告-修复版 | [可莉🅥](https://github.com/luestr/ProxyResource/blob/main/README.md) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/iQiYi_remove_ads_fixed.sgmodule) |
+| QQ音乐签到与金币任务 | TG@ZenMoFiShi · [GitHub](https://github.com/ZenmoFeiShi/Qx/blob/main/qqmusic.js)（Surge 移植） | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/qqmusic_sign.sgmodule) |
 
 ### 🛒 购物生活
 
