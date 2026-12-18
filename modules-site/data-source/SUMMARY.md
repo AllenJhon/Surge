@@ -1,7 +1,7 @@
 # 上游数据摘要 (son.zhiaon.top/data/modules.json)
 
 - 模块总数：1498
-- 数据最新更新时间（max updatedAt）：2026-12-18T04:01:57Z
+- 数据最新更新时间（max updatedAt）：2026-12-18T06:01:22Z
 - 去重作者数：120
 - 带面板模块：141
 - 健康状态：{'unknown': 903, 'ok': 595}
