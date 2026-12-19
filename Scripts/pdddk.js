@@ -175,9 +175,9 @@ function pddCaptureRequest(req) {
             pddLog("CK 已" + (oldToken ? "更新" : "获取") + "，Cookie 项数=" + Object.keys(st.cookies || {}).length + "，anti-token=" + (st.antiToken ? "有" : "无"));
             if (!oldToken) {
                 pddNotify("CK 获取成功", "登录凭证已自动保存，每日自动打卡");
-            } else {
-                pddNotify("CK 已更新", "已捕获新的登录凭证");
             }
+            // Surge 移植修正：拼多多 AccessToken 几乎每个请求都轮换，
+            // 更新时只写日志不弹通知，避免通知刷屏。
         }
     }
 }
