@@ -33,7 +33,7 @@ https://raw.githubusercontent.com/AllenJhon/surge/main/Surge-Icons.json
 
 ## 模块
 
-以下 30 个模块从 Surge 现装版本导出，原作者见表。
+以下 31 个模块从 Surge 现装版本导出，原作者见表。
 
 安装方法：Surge → 模块 → 右上角 + → 粘贴模块链接。
 
@@ -53,6 +53,7 @@ https://raw.githubusercontent.com/AllenJhon/surge/main/Surge-Icons.json
 | 模块 | 原作者 | 安装 |
 | --- | --- | --- |
 | Hey拼多多！ | [Hey-sayiwanna](https://github.com/Hey-sayiwanna) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/pinduoduo_remove_ads.sgmodule) |
+| 拼多多打卡 | TG@ZenMoFiShi · [GitHub](https://github.com/ZenmoFeiShi/Qx/blob/main/pdddk.js)（Surge 移植） | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/pdd_sign.sgmodule) |
 | 淘宝去广告 | [RuCu6](https://github.com/RuCu6) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/taobao_remove_ads.sgmodule) |
 | Hey京东！ | [Hey-sayiwanna](https://github.com/Hey-sayiwanna) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/jd_remove_ads.sgmodule) |
 | 美柚去广告 | [可莉🅥](https://github.com/luestr/ProxyResource/blob/main/README.md) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/meiyou_remove_ads.sgmodule) |

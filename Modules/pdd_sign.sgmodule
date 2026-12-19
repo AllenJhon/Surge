@@ -1,0 +1,12 @@
+#!name=拼多多打卡
+#!desc=百亿补贴会员每日自动打卡领积分（抽奖日跳过，不自动抽奖），结果弹通知。原作 TG@ZenMoFiShi 的 Quantumult X 脚本 pdddk.js，Surge 兼容版。用法：启用后打开一次拼多多百亿补贴会员打卡页抓 CK，之后每天 08:18 自动打卡。需要 MITM 开启且证书已信任。
+#!author=TG@ZenMoFiShi（Surge 移植）
+#!homepage=https://github.com/ZenmoFeiShi/Qx/blob/main/pdddk.js
+#!category=签到任务
+
+[Script]
+拼多多抓CK = type=http-request,pattern=^https:\/\/(?:m\.pinduoduo\.net|api\.pinduoduo\.com|mobile\.yangkeduo\.com)\/,requires-body=0,timeout=10,script-path=https://raw.githubusercontent.com/AllenJhon/Surge/main/Scripts/pdddk.js,script-update-interval=86400
+拼多多打卡 = type=cron,cronexp="18 8 * * *",wake-system=1,timeout=120,script-path=https://raw.githubusercontent.com/AllenJhon/Surge/main/Scripts/pdddk.js,script-update-interval=86400
+
+[MITM]
+hostname = %APPEND% m.pinduoduo.net, api.pinduoduo.com, mobile.yangkeduo.com
