@@ -45,7 +45,7 @@ https://raw.githubusercontent.com/AllenJhon/surge/main/Surge-Icons.json
 | YouTube去广告隐藏Shorts版@Aioneas | DivineEngine + app2smile + Maasea + ddgksf2013 + Aioneas · [GitHub](https://github.com/Aioneas/Surge) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/youtube_remove_ads_hide_shorts_aioneas.sgmodule) |
 | 快手去广告 | [可莉🅥](https://github.com/luestr/ProxyResource/blob/main/README.md) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/kuaishou_remove_ads.sgmodule) |
 | 喜马拉雅去广告 | [可莉🅥](https://github.com/luestr/ProxyResource/blob/main/README.md) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/ximalaya_remove_ads.sgmodule) |
-| 爱奇艺 | 奶思 · [GitHub](https://github.com/fmz200/wool_scripts) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/iqiyi_remove_ads.sgmodule) |
+| 爱奇艺 | Servant9527 · [GitHub](https://github.com/Servant9527/Surge) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/iqiyi_remove_ads.sgmodule) |
 | QQ音乐签到与金币任务 | TG@ZenMoFiShi · [GitHub](https://github.com/ZenmoFeiShi/Qx/blob/main/qqmusic.js)（Surge 移植） | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/qqmusic_sign.sgmodule) |
 
 ### 🛒 购物生活
