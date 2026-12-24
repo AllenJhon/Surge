@@ -1,22 +1,22 @@
 # 上游数据摘要 (son.zhiaon.top/data/modules.json)
 
-- 模块总数：1868
-- 数据最新更新时间（max updatedAt）：2026-12-23T07:01:57Z
+- 模块总数：1867
+- 数据最新更新时间（max updatedAt）：2026-12-23T17:01:51Z
 - 去重作者数：155
 - 带面板模块：149
-- 健康状态：{'ok': 740, 'unknown': 1128}
+- 健康状态：{'ok': 739, 'unknown': 1128}
 
 ## 失效模块排除（1 个，不发布）
 
 判定方式：链接存活检测（见 data-source/url_audit.json），而非更新时间——上游全部 1511 条的 updatedAt 都在 2026-11，时间上看不出新旧，所以失效与否以模块实际加载的外部资源是否还活着为准。
 排除规则：全部外部资源 URL 均已失效，或仓库地址 404；仅含规则、无外部资源的模块保留；403/429/401 判为未知（例如 kelee.one 在本机被 Cloudflare 屏蔽），不作失效处理。
-- 上游总数 1868 个，发布 1849 个（按内容去重后）。
+- 上游总数 1867 个，发布 1848 个（按内容去重后）。
 
 - apple-news-2（Apple News）：唯一的外部资源 URL 已失效：RULE-SET https://raw.githubusercontent.com/DivineEngine/Profiles/master/Surge/Ruleset/Extra/Apple/News.list 返回 404；模块本身除此规则集外无任何内容（仓库 https://github.com/Cyberenchanter/surge-scripts 正常）
 
 ## 分类统计
 
-- 广告拦截：1264
+- 广告拦截：1263
 - 网络工具：192
 - 脚本增强：152
 - Apple 服务：84
@@ -29,7 +29,7 @@
 ## Top 作者
 
 - 奶思：719
-- Servant9527：281
+- Servant9527：280
 - bit-kitchen：53
 - zqzess：43
 - NSRingo：41
