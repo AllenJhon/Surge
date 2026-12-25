@@ -1,10 +1,10 @@
 # 上游数据摘要 (son.zhiaon.top/data/modules.json)
 
 - 模块总数：1869
-- 数据最新更新时间（max updatedAt）：2026-12-25T03:02:05Z
-- 去重作者数：155
+- 数据最新更新时间（max updatedAt）：2026-12-25T04:39:19Z
+- 去重作者数：142
 - 带面板模块：150
-- 健康状态：{'unknown': 1129, 'ok': 740}
+- 健康状态：{'ok': 740, 'unknown': 1129}
 
 ## 失效模块排除（1 个，不发布）
 
@@ -31,11 +31,11 @@
 - 奶思：719
 - Servant9527：280
 - bit-kitchen：53
+- zhiaon：49
 - zqzess：43
 - NSRingo：41
 - nuvora-f44c84：35
 - Black-Magic-Lab：35
-- zhiaon：30
 - Rabbit-Spec：28
 - VirgilClyne：27
 - gsons：26
