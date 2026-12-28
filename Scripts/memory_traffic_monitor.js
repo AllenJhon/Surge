@@ -6,7 +6,7 @@
 const TITLE = '内存流量监控';
 
 function parseArgs(input) {
-  const out = { Key: '', Port: '5208', Groups: '' };
+  const out = { Key: '', Port: '5208', Groups: '', Tail: 'surge-iphone.tail863185.ts.net' };
   String(input || '').split('&').forEach(part => {
     const at = part.indexOf('=');
     if (at < 0) return;
@@ -109,10 +109,15 @@ function bar(ratio) {
     '流量：↓ ' + fmtBytes(down) + '  ↑ ' + fmtBytes(up)
   ];
 
-  const groups = args.Groups.split(/[,，]/).map(s => s.trim()).filter(Boolean).slice(0, 4);
+  const groups = args.Groups.split(/[|｜,，]/).map(s => s.trim()).filter(Boolean).slice(0, 4);
   for (const g of groups) {
     const r = await get(base + '/v1/policy_groups/select?group_name=' + encodeURIComponent(g), args.Key);
     lines.push(g + ' → ' + (r.ok && r.json && r.json.policy ? r.json.policy : '查不到'));
+  }
+
+  if (args.Tail) {
+    const t = await get('http://' + args.Tail + ':' + (args.Port || '5208') + '/v1/outbound', args.Key);
+    lines.push('Tailscale：' + (t.ok ? '已连接（' + args.Tail + '）' : '未连接'));
   }
 
   $done({
