@@ -106,4 +106,5 @@ https://raw.githubusercontent.com/AllenJhon/surge/main/Surge-Icons.json
 | BoxJs | ChavyLeung · [BoxJs 文档](https://docs.boxjs.app/) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/boxjs.sgmodule) |
 | QX重写&规则集转化 | @小白脸 | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/qx_rewrite_ruleset_converter.sgmodule) |
 | Script Hub: 重写 & 规则集转换 | @小白脸 @xream @keywos @ckyb | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/script_hub_rewrite_ruleset_converter.sgmodule) |
+| 内存流量Tailscale实时监控（中文状态） | 许舟 · 中文状态改版 | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/memory_traffic_zh.sgmodule) |
 | Sub-Store(β) | [xream](https://github.com/xream/sub-store) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/sub_store.sgmodule) |
