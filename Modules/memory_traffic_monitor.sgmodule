@@ -1,0 +1,11 @@
+#!name=内存流量监控
+#!desc=经本机 HTTP API 显示 Surge 内存、运行时间、上下行流量、模式与策略组选择。参数 Key 填 http-api 密钥（@ 前面部分），Port 默认 5208，Groups 填要显示的策略组（逗号分隔，最多 4 个，可空）。
+#!category=网络检测
+#!arguments=Key:必填,Port:5208,Groups:♥️网速最快,CF优选
+#!arguments-desc=Key：配置 [General] 里 http-api 那行 @ 前面的部分\nPort：http-api 端口，默认 5208\nGroups：要显示当前选择的策略组，逗号分隔最多 4 个，可留空
+
+[Panel]
+内存流量监控 = script-name=mem-traffic-panel, title=内存流量监控, content=点击刷新, style=info, update-interval=60
+
+[Script]
+mem-traffic-panel = type=generic, timeout=15, argument=Key={{{Key}}}&Port={{{Port}}}&Groups={{{Groups}}}, script-path=https://raw.githubusercontent.com/AllenJhon/Surge/main/Scripts/memory_traffic_monitor.js
