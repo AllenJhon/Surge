@@ -33,7 +33,7 @@ https://raw.githubusercontent.com/AllenJhon/surge/main/Surge-Icons.json
 
 ## 模块
 
-以下 32 个模块从 Surge 现装版本导出，原作者见表。
+以下 33 个模块从 Surge 现装版本导出，原作者见表。
 
 安装方法：Surge → 模块 → 右上角 + → 粘贴模块链接。
 
@@ -108,3 +108,4 @@ https://raw.githubusercontent.com/AllenJhon/surge/main/Surge-Icons.json
 | Script Hub: 重写 & 规则集转换 | @小白脸 @xream @keywos @ckyb | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/script_hub_rewrite_ruleset_converter.sgmodule) |
 | 内存流量Tailscale实时监控（中文状态） | 许舟 · 中文状态改版 | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/memory_traffic_zh.sgmodule) |
 | Sub-Store(β) | [xream](https://github.com/xream/sub-store) | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/sub_store.sgmodule) |
+| IP 双源检测 | 自制 | [安装](https://raw.githubusercontent.com/AllenJhon/Surge/main/Modules/ip-dual-check.sgmodule) |
